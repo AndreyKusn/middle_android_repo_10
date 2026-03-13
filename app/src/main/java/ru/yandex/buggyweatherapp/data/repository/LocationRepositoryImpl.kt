@@ -1,6 +1,5 @@
-package ru.yandex.buggyweatherapp.repository
+package ru.yandex.buggyweatherapp.data.repository
 
-import android.content.Context
 import android.location.Geocoder
 import android.os.Looper
 import android.util.Log
@@ -8,32 +7,32 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import ru.yandex.buggyweatherapp.model.Location
+import ru.yandex.buggyweatherapp.presentation.model.Location
 import ru.yandex.buggyweatherapp.utils.LocationTracker
-import java.util.Locale
+import javax.inject.Inject
 
-class LocationRepository(
-    
-    private val context: Context
-) {
-    
-    private val fusedLocationClient: FusedLocationProviderClient = 
-        LocationServices.getFusedLocationProviderClient(context)
-    
-    
+class LocationRepositoryImpl @Inject constructor(
+    private val fusedLocationClient: FusedLocationProviderClient,
+    private val geocoder: Geocoder,
+    private val locationTracker: LocationTracker,
+) : LocationRepository {
+
     private var currentLocation: Location? = null
-    
-    
+
+    override fun getCurrentLocationSync(): Location? {
+        return currentLocation
+    }
+
+
     private var locationCallback: ((Location?) -> Unit)? = null
-    
-    
-    fun getCurrentLocation(callback: (Location?) -> Unit) {
+
+
+    override fun getCurrentLocation(callback: (Location?) -> Unit) {
         try {
             locationCallback = callback
-            
-            
+
+
             fusedLocationClient.lastLocation
                 .addOnSuccessListener { location ->
                     if (location != null) {
@@ -44,7 +43,7 @@ class LocationRepository(
                         currentLocation = userLocation
                         callback(userLocation)
                     } else {
-                        
+
                         requestLocationUpdates(callback)
                     }
                 }
@@ -57,15 +56,14 @@ class LocationRepository(
             callback(null)
         }
     }
-    
-    
+
     private fun requestLocationUpdates(callback: (Location?) -> Unit) {
         try {
             val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 10000)
                 .setWaitForAccurateLocation(false)
                 .setMinUpdateIntervalMillis(5000)
                 .build()
-            
+
             val locationCallback = object : LocationCallback() {
                 override fun onLocationResult(locationResult: LocationResult) {
                     locationResult.lastLocation?.let { location ->
@@ -75,13 +73,13 @@ class LocationRepository(
                         )
                         currentLocation = userLocation
                         callback(userLocation)
-                        
-                        
+
+
                     }
                 }
             }
-            
-            
+
+
             fusedLocationClient.requestLocationUpdates(
                 locationRequest,
                 locationCallback,
@@ -92,25 +90,18 @@ class LocationRepository(
             callback(null)
         }
     }
-    
-    
-    fun getCityNameFromLocation(location: Location): String? {
+
+
+    override fun getCityNameFromLocation(location: Location): String? {
         try {
-            
-            val geocoder = Geocoder(context, Locale.getDefault())
-            
+
+
             @Suppress("DEPRECATION")
             val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1)
-            
+
             return if (!addresses.isNullOrEmpty()) {
                 val address = addresses[0]
-                if (address.locality != null) {
-                    address.locality
-                } else if (address.subAdminArea != null) {
-                    address.subAdminArea
-                } else {
-                    address.adminArea
-                }
+                address.locality ?: address.subAdminArea ?: address.adminArea
             } else {
                 null
             }
@@ -119,11 +110,10 @@ class LocationRepository(
             return null
         }
     }
-    
-    
-    fun startLocationTracking() {
-        LocationTracker.getInstance(context).startTracking()
+
+
+    override fun startLocationTracking() {
+        locationTracker.startTracking()
     }
-    
-    
+
 }
