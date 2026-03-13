@@ -1,4 +1,4 @@
-package ru.yandex.buggyweatherapp
+package ru.yandex.buggyweatherapp.presentation
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -16,13 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
-import ru.yandex.buggyweatherapp.ui.screens.WeatherScreen
-import ru.yandex.buggyweatherapp.ui.theme.BuggyWeatherAppTheme
-import ru.yandex.buggyweatherapp.viewmodel.WeatherViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import ru.yandex.buggyweatherapp.presentation.ui.screens.weatherscreen.WeatherScreen
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    
-    private val weatherViewModel = WeatherViewModel()
     
     private val locationPermissionRequest = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -65,10 +62,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         
         setContent {
-            BuggyWeatherAppTheme {
+            _root_ide_package_.ru.yandex.buggyweatherapp.presentation.ui.theme.BuggyWeatherAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     WeatherScreen(
-                        viewModel = weatherViewModel,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -86,8 +82,8 @@ class MainActivity : ComponentActivity() {
 @Preview(showBackground = true)
 @Composable
 fun WeatherAppPreview() {
-    BuggyWeatherAppTheme {
-        
+    _root_ide_package_.ru.yandex.buggyweatherapp.presentation.ui.theme.BuggyWeatherAppTheme {
+
         Text("Weather App Preview")
     }
 }

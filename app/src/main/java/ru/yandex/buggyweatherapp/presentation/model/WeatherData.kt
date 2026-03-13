@@ -1,4 +1,4 @@
-package ru.yandex.buggyweatherapp.model
+package ru.yandex.buggyweatherapp.presentation.model
 
 data class WeatherData(
     val cityName: String,
@@ -20,11 +20,11 @@ data class WeatherData(
     val sunsetTime: Long,
     val timezone: Int,
     val timestamp: Long,
-    
-    
+
+
     val rawApiData: String,
-    
-    
+
+
     var isFavorite: Boolean = false,
     var isSelected: Boolean = false
 )

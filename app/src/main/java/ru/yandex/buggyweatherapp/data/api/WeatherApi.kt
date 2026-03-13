@@ -1,39 +1,40 @@
-package ru.yandex.buggyweatherapp.api
+package ru.yandex.buggyweatherapp.data.api
 
 import com.google.gson.JsonObject
 import retrofit2.Call
+import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Query
+import ru.yandex.buggyweatherapp.BuildConfig
+import ru.yandex.buggyweatherapp.data.model.WeatherResponseDTO
 
-interface WeatherApiService {
-    
+interface WeatherApi {
     
     companion object {
-        const val API_KEY = "8fd9a0f2216e2bc16a09102e2af8ab1d"
-        const val BASE_URL = "http://api.openweathermap.org/data/2.5/"
+        const val BASE_URL = "https://api.openweathermap.org/data/2.5/"
     }
     
     
     @GET("weather")
-    fun getCurrentWeather(
+    suspend fun getCurrentWeather(
         @Query("lat") latitude: Double,
         @Query("lon") longitude: Double,
-        @Query("appid") apiKey: String = API_KEY,
+        @Query("appid") apiKey: String = BuildConfig.API_KEY,
         @Query("units") units: String = "metric"
-    ): Call<JsonObject>
+    ): Response<WeatherResponseDTO?>
     
     @GET("weather")
-    fun getWeatherByCity(
+    suspend fun getWeatherByCity(
         @Query("q") cityName: String,
-        @Query("appid") apiKey: String = API_KEY,
+        @Query("appid") apiKey: String = BuildConfig.API_KEY,
         @Query("units") units: String = "metric"
-    ): Call<JsonObject>
+    ): Response<WeatherResponseDTO?>
     
     @GET("forecast")
     fun getForecast(
         @Query("lat") latitude: Double,
         @Query("lon") longitude: Double,
-        @Query("appid") apiKey: String = API_KEY,
+        @Query("appid") apiKey: String = BuildConfig.API_KEY,
         @Query("units") units: String = "metric"
     ): Call<JsonObject>
 }
